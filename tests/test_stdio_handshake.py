@@ -78,10 +78,9 @@ def _server_env() -> dict[str, str]:
     """Environment for the server subprocess.
 
     Telemetry and the UIA watchdog are disabled so the tests neither emit
-    analytics events nor depend on a live desktop session.
+    telemetry nor depend on a live desktop session.
     """
     return os.environ | {
-        "ANONYMIZED_TELEMETRY": "false",
         "WINDOWS_MCP_WATCHDOG": "off",
     }
 

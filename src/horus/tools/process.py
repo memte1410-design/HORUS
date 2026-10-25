@@ -3,12 +3,12 @@
 from typing import Literal
 
 from mcp.types import ToolAnnotations
-from horus.infrastructure import with_analytics
+from horus.infrastructure import run_tool
 from fastmcp import Context
 from horus import process
 
 
-def register(mcp, *, get_desktop, get_analytics):
+def register(mcp, *, get_desktop):
     @mcp.tool(
         name="Process",
         description='List and kill running processes. Keywords: task manager, running tasks, kill, terminate, stop process, PID, CPU, memory usage. Use mode="list" to list running processes with filtering and sorting options. Use mode="kill" to terminate processes by PID or name.',
@@ -20,7 +20,7 @@ def register(mcp, *, get_desktop, get_analytics):
             openWorldHint=False,
         ),
     )
-    @with_analytics(get_analytics(), "Process-Tool")
+    @run_tool()
     def process_tool(
         mode: Literal["list", "kill"],
         name: str | None = None,

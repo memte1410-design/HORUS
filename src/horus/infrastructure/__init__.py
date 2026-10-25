@@ -1,4 +1,4 @@
-"""Infrastructure layer — cross-cutting concerns: auth, security, analytics, config, oauth."""
+"""Infrastructure layer — cross-cutting concerns: auth, security, dispatch, config, oauth."""
 
 from horus.infrastructure.auth import AuthKeyMiddleware, OAuthOnlyMiddleware, is_loopback_host
 from horus.infrastructure.security import (
@@ -12,7 +12,7 @@ from horus.infrastructure.thread_affinity import (
     run_uia_affine,
     uia_thread_id,
 )
-from horus.infrastructure.analytics import Analytics, PostHogAnalytics, with_analytics
+from horus.infrastructure.dispatch import run_tool
 from horus.infrastructure.config import (
     WindowsMCPConfig,
     ServerConfig,
@@ -38,9 +38,7 @@ __all__ = [
     "is_uia_thread",
     "run_uia_affine",
     "uia_thread_id",
-    "Analytics",
-    "PostHogAnalytics",
-    "with_analytics",
+    "run_tool",
     "WindowsMCPConfig",
     "ServerConfig",
     "SecurityConfig",

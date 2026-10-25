@@ -4,12 +4,12 @@ from typing import Annotated
 
 from mcp.types import ToolAnnotations
 from pydantic import Field
-from horus.infrastructure import with_analytics
+from horus.infrastructure import run_tool
 from fastmcp import Context
 from horus import notifications
 
 
-def register(mcp, *, get_desktop, get_analytics):
+def register(mcp, *, get_desktop):
     @mcp.tool(
         name="Notification",
         description="Sends a Windows toast notification with a title and message.",
@@ -21,7 +21,7 @@ def register(mcp, *, get_desktop, get_analytics):
             openWorldHint=False,
         ),
     )
-    @with_analytics(get_analytics(), "Notification-Tool")
+    @run_tool()
     def notification_tool(
         title: Annotated[
             str,
