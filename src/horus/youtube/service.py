@@ -14,6 +14,7 @@ import requests
 from horus.media.service import control
 
 DEFAULT_CACHE = Path(__file__).resolve().parents[3] / "data" / "yt_channels.json"
+_PLAY_WAIT_TRIES = 30  # x 0.2 s
 _NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
@@ -50,7 +51,11 @@ def resolve_channel(handle: str, cache_path: Path) -> str:
     h = handle.lstrip("@")
     cache = json.loads(cache_path.read_text(encoding="utf-8-sig")) if cache_path.exists() else {}
     if h not in cache:
-        m = re.search(r'"externalId":"(UC[\w-]{22})"', _get(f"https://www.youtube.com/@{h}"))
+        try:
+            page = _get(f"https://www.youtube.com/@{h}")
+        except requests.RequestException:
+            page = ""
+        m = re.search(r'"externalId":"(UC[\w-]{22})"', page)
         if not m:
             raise ValueError(f"Kanal bulunamadi: @{h}")
         cache[h] = m.group(1)
@@ -70,15 +75,18 @@ async def open_video(handle: str, n: int = 1, dry: bool = False, cache_path: Pat
     if not 1 <= n <= len(videos):
         raise ValueError(f"Video yok: {n}")
     video = videos[n - 1]
+    line = f"{video.title} | {video.published} | {video.url}"
     if not dry:
         await control("pause")  # don't leave the previous Chrome video playing underneath
         _launch_chrome(video.url)
         # new tabs often start paused (autoplay); wait for the new session, then make sure it plays
-        for _ in range(30):
+        for _ in range(_PLAY_WAIT_TRIES):
             status = await control("status")
             if title_matches(status, video.title):
                 if "| Paused |" in status:
                     await control("play")
                 break
             await asyncio.sleep(0.2)
-    return f"{video.title} | {video.published} | {video.url}"
+        else:
+            return f"{line} (oynatma dogrulanamadi)"
+    return line
