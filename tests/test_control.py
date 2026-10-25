@@ -211,18 +211,19 @@ def test_raw_device_switch_resets_previous_candidate():
     assert owner.status()["state"] == "user"
 
 
-def test_user_idle_resumes_at_ten_seconds(monkeypatch):
+def test_user_idle_resumes_after_quiet_period(monkeypatch):
+    q = control._USER_QUIET_S
     clock = [100.0]
     monkeypatch.setattr(control.time, "monotonic", lambda: clock[0])
     owner = ready_controller()
     owner._handle(("key",))
     assert owner.status()["state"] == "user"
-    clock[0] = 109.999
+    clock[0] = 100.0 + q - 0.001
     assert owner.status()["state"] == "user"
     owner._handle(("key",))
-    clock[0] = 119.998
+    clock[0] = 100.0 + 2 * q - 0.002
     assert owner.status()["state"] == "user"
-    clock[0] = 119.999
+    clock[0] = 100.0 + 2 * q - 0.001
     assert owner.status()["state"] == "ready"
 
 
@@ -232,13 +233,13 @@ def test_user_idle_waits_until_held_mouse_is_released(monkeypatch):
     owner = ready_controller()
     owner._handle(("key",))
     owner._mouse_down.add(1)
-    clock[0] = 111.0
+    clock[0] = 101.0 + control._USER_QUIET_S
     assert owner.status()["state"] == "user"
     owner._mouse_down.clear()
     owner._handle(("point", 10, 10, 0x202))
-    clock[0] = 120.999
+    clock[0] = 101.0 + 2 * control._USER_QUIET_S - 0.001
     assert owner.status()["state"] == "user"
-    clock[0] = 121.0
+    clock[0] = 101.0 + 2 * control._USER_QUIET_S
     assert owner.status()["state"] == "ready"
 
 
@@ -249,15 +250,15 @@ def test_user_idle_counts_physical_up_before_queue_consumption(monkeypatch):
     owner = ready_controller()
     owner._handle(("key",))
     owner._pressed.add(0x41)
-    clock[0] = 111.0
+    clock[0] = 101.0 + control._USER_QUIET_S
     event = control._KeyHookData()
     event.vkCode = 0x41
     assert owner._physical_key(0, 0x101, ctypes.addressof(event)) == 7
     # The event remains queued, but the hook timestamp already blocks resume.
     assert owner.status()["state"] == "user"
-    clock[0] = 120.999
+    clock[0] = 101.0 + 2 * control._USER_QUIET_S - 0.001
     assert owner.status()["state"] == "user"
-    clock[0] = 121.0
+    clock[0] = 101.0 + 2 * control._USER_QUIET_S
     assert owner.status()["state"] == "ready"
 
 

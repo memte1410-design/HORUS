@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+import os
 import queue
 import threading
 import time
@@ -23,6 +24,18 @@ from horus.desktop.control_win32 import (
     _interactive_desktop,
     run_input_monitor,
 )
+
+
+def quiet_seconds(raw: str | None) -> float:
+    """Seconds to wait after user input before the AI may act (HORUS_USER_QUIET_S, default 5)."""
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return 5.0
+    return value if math.isfinite(value) and value >= 0 else 5.0
+
+
+_USER_QUIET_S = quiet_seconds(os.environ.get("HORUS_USER_QUIET_S"))
 
 
 class ControlBlocked(RuntimeError):
@@ -148,7 +161,7 @@ class ControlCoordinator:
             else self._state
         )
         wait = (
-            max(0.0, max(self._last_user, self._last_physical_event) + 10.0 - now)
+            max(0.0, max(self._last_user, self._last_physical_event) + _USER_QUIET_S - now)
             if state == "user"
             else 0.0
         )
@@ -204,14 +217,14 @@ class ControlCoordinator:
         return True
 
     def _tick_locked(self, now: float) -> bool:
-        if self._state == "ready" and now - self._last_physical_event < 10.0:
+        if self._state == "ready" and now - self._last_physical_event < _USER_QUIET_S:
             self._last_user = self._last_physical_event
             return self._set_locked("user")
         if (
             self._state == "user"
             and not self._pressed
             and not self._mouse_down
-            and now - max(self._last_user, self._last_physical_event) >= 10.0
+            and now - max(self._last_user, self._last_physical_event) >= _USER_QUIET_S
         ):
             return self._set_locked("ready")
         if (
@@ -223,7 +236,7 @@ class ControlCoordinator:
                 "ai" if self._active_calls or now < self._lease_until else "ready"
             )
         if self._state == "ai" and not self._active_calls and now >= self._lease_until:
-            if now - self._last_physical_event < 10.0:
+            if now - self._last_physical_event < _USER_QUIET_S:
                 self._last_user = self._last_physical_event
                 return self._set_locked("user")
             return self._set_locked("ready")
@@ -345,7 +358,7 @@ class ControlCoordinator:
         with self._lock:
             now = time.monotonic()
             # A new server must not impose a cooldown without physical input.
-            recent_input = self._last_physical_event > 0 and now - self._last_physical_event < 10.0
+            recent_input = self._last_physical_event > 0 and now - self._last_physical_event < _USER_QUIET_S
             if recent_input:
                 self._last_user = self._last_physical_event
             self._set_locked("user" if recent_input else "ready")
