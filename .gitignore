@@ -171,4 +171,5 @@ sandbox
 node_modules
 experiment
 .tau
-.pibackup/
+.pi
+backup/

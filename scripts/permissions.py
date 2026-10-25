@@ -23,7 +23,7 @@ def main(to: str, path: str = str(Path.home() / ".claude" / "settings.json")) ->
     p = Path(path)
     data = json.loads(p.read_text(encoding="utf-8"))
     data["permissions"]["allow"] = swap(data["permissions"]["allow"], to)
-    p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
