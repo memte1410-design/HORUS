@@ -88,6 +88,10 @@
       "description": "Controls media playback (play/pause/toggle/next/prev/status) through the Windows media session API and system volume (volup/voldown/mute) without keyboard or mouse. Targets Chrome by default; never controls Opera."
     },
     {
+      "name": "YouTube",
+      "description": "Opens the n-th newest video (Shorts excluded) of a YouTube channel in Chrome via the public RSS feed and makes sure it plays."
+    },
+    {
       "name": "App",
       "description": "Manages Windows applications with three modes: 'launch' (opens the prescibed application), 'resize' (adjusts the size/position of a named window or the active window if name is omitted), 'switch' (brings specific window into focus)."
     },

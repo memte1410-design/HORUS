@@ -15,6 +15,7 @@ from horus.tools import (
     scrape,
     shell,
     snapshot,
+    youtube,
 )
 
 _MODULES = [
@@ -32,6 +33,7 @@ _MODULES = [
     notification,
     registry,
     media,
+    youtube,
 ]
 
 

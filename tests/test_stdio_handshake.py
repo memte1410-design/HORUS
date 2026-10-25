@@ -66,6 +66,7 @@ EXPECTED_TOOLS = {
     "Type",
     "Wait",
     "WaitFor",
+    "YouTube",
 }
 
 # Generous enough for a cold interpreter start on CI, short enough to fail
