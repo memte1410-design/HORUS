@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from windows_mcp.desktop import control
+from horus.desktop import control
 
 
 def ready_controller() -> control.ControlCoordinator:

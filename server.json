@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
-  "name": "io.github.CursorTouch/Windows-MCP",
+  "name": "local/HORUS",
   "description": "An MCP Server for computer-use in Windows OS",
   "status": "active",
   "repository": {
@@ -11,8 +11,8 @@
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "windows-mcp",
-      "version": "0.8.8",
+      "identifier": "horus",
+      "version": "0.1.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

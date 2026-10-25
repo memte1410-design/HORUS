@@ -1,4 +1,4 @@
-from windows_mcp.tree.budget import (
+from horus.tree.budget import (
     DEFAULT_MAX_TREE_ELEMENTS,
     TreeElementBudget,
     resolve_max_tree_elements,

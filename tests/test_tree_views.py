@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from windows_mcp.tree.views import (
+from horus.tree.views import (
     BoundingBox,
     Center,
     ScrollElementNode,

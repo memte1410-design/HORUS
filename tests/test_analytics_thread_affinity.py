@@ -18,7 +18,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from windows_mcp.infrastructure import uia_thread_id, with_analytics
+from horus.infrastructure import uia_thread_id, with_analytics
 
 
 class TestThreadDispatch:

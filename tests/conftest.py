@@ -8,8 +8,8 @@ import pytest
 # explicitly via monkeypatch.
 os.environ.setdefault("WINDOWS_MCP_DISABLE_FLASH", "1")
 
-from windows_mcp.tree.views import BoundingBox, Center, TreeElementNode, ScrollElementNode
-from windows_mcp.desktop.views import Window, Status, DesktopState
+from horus.tree.views import BoundingBox, Center, TreeElementNode, ScrollElementNode
+from horus.desktop.views import Window, Status, DesktopState
 
 
 @pytest.fixture

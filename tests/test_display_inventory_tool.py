@@ -4,8 +4,8 @@ from collections.abc import Callable
 
 import pytest
 
-from windows_mcp.tools import display as display_tool_module
-from windows_mcp.uia import DisplayInfo, Rect, core
+from horus.tools import display as display_tool_module
+from horus.uia import DisplayInfo, Rect, core
 
 
 class FakeMCP:

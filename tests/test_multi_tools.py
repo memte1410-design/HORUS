@@ -1,10 +1,10 @@
 import asyncio
 from unittest.mock import MagicMock
 
-from windows_mcp.desktop.service import Desktop
-from windows_mcp.desktop.views import DesktopState
-from windows_mcp.tree.views import BoundingBox, Center, ScrollElementNode, TreeElementNode, TreeState
-from windows_mcp.tools.multi import register
+from horus.desktop.service import Desktop
+from horus.desktop.views import DesktopState
+from horus.tree.views import BoundingBox, Center, ScrollElementNode, TreeElementNode, TreeState
+from horus.tools.multi import register
 
 
 class FakeMCP:

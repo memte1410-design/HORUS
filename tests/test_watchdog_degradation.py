@@ -1,6 +1,6 @@
 """Regression tests for issue #374 — a failing watchdog must not kill startup.
 
-`windows_mcp/watchdog/event_handlers.py` builds the UIA client at module scope
+`horus/watchdog/event_handlers.py` builds the UIA client at module scope
 and evaluates `UIA.IUIAutomation*EventHandler` when the handler classes are
 created, so merely importing the watchdog constructs COM. When the comtypes
 generated-module cache is mid-regeneration, that import raises and used to
@@ -18,9 +18,9 @@ import types
 
 import pytest
 
-import windows_mcp.__main__ as cli
+import horus.__main__ as cli
 
-WATCHDOG_MODULE = "windows_mcp.watchdog.service"
+WATCHDOG_MODULE = "horus.watchdog.service"
 
 
 class FakeWatchDog:
@@ -61,7 +61,7 @@ def watchdog_enabled(monkeypatch):
 
 
 def install_fake_module(monkeypatch, watchdog_factory):
-    """Make `from windows_mcp.watchdog.service import WatchDog` yield a fake.
+    """Make `from horus.watchdog.service import WatchDog` yield a fake.
 
     Importing the real module builds COM, which is the very thing under test.
     """
@@ -76,7 +76,7 @@ class TestFailuresDegrade:
         # ImportError, standing in for a half-written comtypes.gen module.
         monkeypatch.setitem(sys.modules, WATCHDOG_MODULE, None)
 
-        with caplog.at_level(logging.WARNING, logger="windows_mcp.__main__"):
+        with caplog.at_level(logging.WARNING, logger="horus.__main__"):
             assert cli._start_watchdog(desktop) is None
 
         assert any(r.levelno == logging.WARNING for r in caplog.records)
@@ -89,7 +89,7 @@ class TestFailuresDegrade:
 
         install_fake_module(monkeypatch, explode)
 
-        with caplog.at_level(logging.WARNING, logger="windows_mcp.__main__"):
+        with caplog.at_level(logging.WARNING, logger="horus.__main__"):
             assert cli._start_watchdog(desktop) is None
 
         assert any(r.levelno == logging.WARNING for r in caplog.records)
@@ -105,7 +105,7 @@ class TestFailuresDegrade:
 
         install_fake_module(monkeypatch, factory)
 
-        with caplog.at_level(logging.WARNING, logger="windows_mcp.__main__"):
+        with caplog.at_level(logging.WARNING, logger="horus.__main__"):
             assert cli._start_watchdog(desktop) is None
 
         assert built[0].stopped, "a half-started watchdog must be stopped"
@@ -124,7 +124,7 @@ class TestHealthyPath:
     def test_no_warning_when_healthy(self, desktop, monkeypatch, caplog):
         install_fake_module(monkeypatch, FakeWatchDog)
 
-        with caplog.at_level(logging.WARNING, logger="windows_mcp.__main__"):
+        with caplog.at_level(logging.WARNING, logger="horus.__main__"):
             cli._start_watchdog(desktop)
 
         assert not [r for r in caplog.records if r.levelno >= logging.WARNING]

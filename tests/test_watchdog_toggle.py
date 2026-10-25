@@ -9,7 +9,7 @@ violation in the pump.
 
 import pytest
 
-from windows_mcp import __main__ as wm
+from horus import __main__ as wm
 
 
 class TestOffByDefault:

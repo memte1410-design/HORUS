@@ -10,8 +10,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PIL import Image
 
-import windows_mcp.desktop.screenshot as screenshot
-from windows_mcp.desktop.screenshot import (
+import horus.desktop.screenshot as screenshot
+from horus.desktop.screenshot import (
     DxcamOutput,
     _DxcamBackend,
     _MssBackend,
@@ -21,7 +21,7 @@ from windows_mcp.desktop.screenshot import (
     capture,
     get_screenshot_backend,
 )
-from windows_mcp.uia import Rect
+from horus.uia import Rect
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -281,7 +281,7 @@ class TestMssBackend:
         fake_module, fake_sct = self._make_fake_mss(500, 400)
         monkeypatch.setattr(screenshot, "mss", fake_module)
         monkeypatch.setattr(
-            "windows_mcp.desktop.screenshot.uia.GetVirtualScreenRect",
+            "horus.desktop.screenshot.uia.GetVirtualScreenRect",
             lambda: (0, 0, 1920, 1080),
         )
 
@@ -298,7 +298,7 @@ class TestMssBackend:
         fake_module, _ = self._make_fake_mss(width, height)
         monkeypatch.setattr(screenshot, "mss", fake_module)
         monkeypatch.setattr(
-            "windows_mcp.desktop.screenshot.uia.GetVirtualScreenRect",
+            "horus.desktop.screenshot.uia.GetVirtualScreenRect",
             lambda: (0, 0, 3840, 1080),
         )
 
@@ -339,7 +339,7 @@ class TestPillowBackend:
             screenshot, "ImageGrab", MagicMock(grab=MagicMock(return_value=fake_img))
         )
         monkeypatch.setattr(
-            "windows_mcp.desktop.screenshot.uia.GetVirtualScreenRect",
+            "horus.desktop.screenshot.uia.GetVirtualScreenRect",
             lambda: (0, 0, 1920, 1080),
         )
 
@@ -354,7 +354,7 @@ class TestPillowBackend:
             screenshot, "ImageGrab", MagicMock(grab=MagicMock(return_value=fake_img))
         )
         monkeypatch.setattr(
-            "windows_mcp.desktop.screenshot.uia.GetVirtualScreenRect",
+            "horus.desktop.screenshot.uia.GetVirtualScreenRect",
             lambda: (0, 0, 3840, 1080),
         )
 
@@ -377,7 +377,7 @@ class TestPillowBackend:
 
         monkeypatch.setattr(screenshot, "ImageGrab", MagicMock(grab=fake_grab))
         monkeypatch.setattr(
-            "windows_mcp.desktop.screenshot.uia.GetVirtualScreenRect",
+            "horus.desktop.screenshot.uia.GetVirtualScreenRect",
             lambda: (0, 0, 3840, 1080),
         )
 

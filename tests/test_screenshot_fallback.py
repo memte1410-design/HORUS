@@ -12,8 +12,8 @@ from _ctypes import COMError
 import pytest
 from PIL import Image
 
-from windows_mcp.desktop import screenshot as screenshot_mod
-from windows_mcp.desktop.screenshot import _is_usable_capture, capture
+from horus.desktop import screenshot as screenshot_mod
+from horus.desktop.screenshot import _is_usable_capture, capture
 
 
 def good_image(size=(8, 8)) -> Image.Image:

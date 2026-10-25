@@ -2,7 +2,7 @@
 
 import pytest
 
-from windows_mcp.desktop import control_overlay, control_overlay_art, flash_overlay
+from horus.desktop import control_overlay, control_overlay_art, flash_overlay
 
 
 def _assert_premultiplied(bgra: bytes) -> None:

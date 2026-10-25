@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-import windows_mcp.desktop.flash_overlay as flash_overlay
+import horus.desktop.flash_overlay as flash_overlay
 
 
 @pytest.fixture(autouse=True)
@@ -80,12 +80,12 @@ class TestShowCaptureFlash:
     def test_empty_monitor_rects_skips_thread(self, monkeypatch):
         """Full-screen path with zero monitors must not start a thread."""
         monkeypatch.delenv("WINDOWS_MCP_DISABLE_FLASH", raising=False)
-        # Patch on the real uia module — ``import windows_mcp.uia as uia`` resolves
+        # Patch on the real uia module — ``import horus.uia as uia`` resolves
         # via the cached parent-package attribute once another test has imported
         # the package, so monkeypatching sys.modules is not reliable on its own.
-        import windows_mcp.uia
+        import horus.uia
 
-        monkeypatch.setattr(windows_mcp.uia, "GetMonitorsRect", lambda: [])
+        monkeypatch.setattr(horus.uia, "GetMonitorsRect", lambda: [])
         with patch.object(threading, "Thread") as fake_thread:
             flash_overlay.show_capture_flash(None)
         fake_thread.assert_not_called()
@@ -112,7 +112,7 @@ class TestShowCaptureFlash:
 
         assert captured["started"] is True
         assert captured["daemon"] is True
-        assert captured["name"] == "windows-mcp-flash"
+        assert captured["name"] == "horus-flash"
         assert flash_overlay._active_overlay is not None
         rects_arg, full_screen_arg, overlay_arg = captured["args"]
         assert rects_arg == [(10, 20, 110, 120)]
@@ -156,10 +156,10 @@ class TestShowCaptureFlash:
     def test_full_screen_capture_enumerates_monitors(self, monkeypatch):
         """When capture_rect is None the helper must read uia.GetMonitorsRect."""
         monkeypatch.delenv("WINDOWS_MCP_DISABLE_FLASH", raising=False)
-        import windows_mcp.uia
+        import horus.uia
 
         monkeypatch.setattr(
-            windows_mcp.uia,
+            horus.uia,
             "GetMonitorsRect",
             lambda: [_FakeRect(0, 0, 1920, 1080), _FakeRect(1920, 0, 3840, 1080)],
         )

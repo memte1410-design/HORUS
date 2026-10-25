@@ -1,3 +1,18 @@
+# HORUS
+
+> HORUS, [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) v0.8.8'in kişisel çatalıdır; resmi değildir.
+> Orijinal lisans (MIT, Copyright (c) Jeomon George) `LICENSE.md` içinde korunur.
+
+Kişisel kullanım: Claude Code'un bu bilgisayarı görmesi ve kontrol etmesi için MCP sunucusu.
+
+- Çalıştırma: `E:\HORUS\.venv\Scripts\horus.exe serve`
+- Kullanıcı bekleme süresi: `HORUS_USER_QUIET_S` (saniye, varsayılan 5)
+- Tasarım ve plan: `docs/`
+
+---
+
+## Upstream README (Windows-MCP)
+
 <div align="center">
   <h1>🪟 Windows-MCP</h1>
 
