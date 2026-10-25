@@ -159,6 +159,10 @@ class ControlNotifier:
             logger.debug("MCP control notification failed; session removed", exc_info=True)
 
 
+# Tools that never touch mouse/keyboard: they run even while the user is active.
+UNGATED_TOOLS = frozenset({"ControlStatus", "Media", "YouTube"})
+
+
 class ControlToolGate(Middleware):
     """All present and future MCP tools use the same ownership decision."""
 
@@ -203,7 +207,7 @@ class ControlToolGate(Middleware):
     async def on_call_tool(self, context: MiddlewareContext, call_next: Callable) -> Any:
         self.notifier.remember(context)
         name = context.message.name
-        if name == "ControlStatus":
+        if name in UNGATED_TOOLS:
             return await call_next(context)
         # Waiting behind an already running external command must not hide a
         # user takeover. Poll ownership while waiting, then recheck under lock.

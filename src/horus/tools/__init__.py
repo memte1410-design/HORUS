@@ -7,6 +7,7 @@ from horus.tools import (
     display,
     filesystem,
     input,
+    media,
     multi,
     notification,
     process,
@@ -30,6 +31,7 @@ _MODULES = [
     process,
     notification,
     registry,
+    media,
 ]
 
 
