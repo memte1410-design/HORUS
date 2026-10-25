@@ -23,3 +23,27 @@ def test_pick_session_none():
 def test_gate_exempts_media_youtube():
     assert {"ControlStatus", "Media", "YouTube"} <= UNGATED_TOOLS
     assert "Click" not in UNGATED_TOOLS
+
+
+def test_endpoint_volume_releases_exactly_once():
+    import ctypes
+    import gc
+
+    import comtypes
+
+    from horus.media import service
+
+    comtypes.CoInitialize()
+    vol = service._endpoint_volume()
+    gc.collect()
+    ptr = ctypes.c_void_p.from_buffer(vol).value
+    vtbl = ctypes.cast(ctypes.c_void_p.from_address(ptr).value, ctypes.POINTER(ctypes.c_void_p))
+    add_ref = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vtbl[1])
+    release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vtbl[2])
+    add_ref(ptr)
+    add_ref(ptr)
+    del vol
+    gc.collect()
+    # our two refs survive only if the Python wrapper released exactly its own one
+    assert release(ptr) == 1
+    release(ptr)

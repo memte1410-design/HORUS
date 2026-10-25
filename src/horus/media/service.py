@@ -54,25 +54,31 @@ def _status(session: Any) -> str:
 def volume(cmd: VolumeCmd) -> str:
     """Step/mute the default output device through Core Audio — no fake key presses."""
     import comtypes
-    from comtypes import CLSCTX_ALL
 
     comtypes.CoInitialize()
     try:
-        enumerator = comtypes.CoCreateInstance(_CLSID_MMDeviceEnumerator, _IMMDeviceEnumerator, CLSCTX_ALL)
-        device = enumerator.GetDefaultAudioEndpoint(0, 1)  # eRender, eMultimedia
-        iface = device.Activate(comtypes.byref(_IAudioEndpointVolume._iid_), CLSCTX_ALL, None)
-        vol = comtypes.cast(iface, POINTER(_IAudioEndpointVolume))
+        vol = _endpoint_volume()
         if cmd == "volup":
             vol.VolumeStepUp(None)
         elif cmd == "voldown":
             vol.VolumeStepDown(None)
         else:
             vol.SetMute(not vol.GetMute(), None)
-        if vol.GetMute():
-            return "Ses: kapali"
-        return f"Ses: {round(vol.GetMasterVolumeLevelScalar() * 100)}%"
+        result = "Ses: kapali" if vol.GetMute() else f"Ses: {round(vol.GetMasterVolumeLevelScalar() * 100)}%"
+        del vol  # release COM objects before CoUninitialize
+        return result
     finally:
         comtypes.CoUninitialize()
+
+
+def _endpoint_volume():
+    import comtypes
+    from comtypes import CLSCTX_ALL
+
+    enumerator = comtypes.CoCreateInstance(_CLSID_MMDeviceEnumerator, _IMMDeviceEnumerator, CLSCTX_ALL)
+    device = enumerator.GetDefaultAudioEndpoint(0, 1)  # eRender, eMultimedia
+    iface = device.Activate(comtypes.byref(_IAudioEndpointVolume._iid_), CLSCTX_ALL, None)
+    return iface.QueryInterface(_IAudioEndpointVolume)  # own reference; cast would release twice
 
 
 def _define_core_audio():
