@@ -50,6 +50,8 @@ EXPECTED_TOOLS = {
     "ControlStatus",
     "DisplayInventory",
     "FileSystem",
+    "Guide",
+    "Recipe",
     "Media",
     "Move",
     "MultiEdit",

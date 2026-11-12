@@ -12,6 +12,7 @@ import os
 import queue
 import threading
 import time
+from pathlib import Path
 from typing import Callable
 from horus.desktop.control_context import current_token, current_steps, get_step_count
 from horus.desktop.control_ledger import InputLedger
@@ -36,6 +37,10 @@ def quiet_seconds(raw: str | None) -> float:
 
 
 _USER_QUIET_S = quiet_seconds(os.environ.get("HORUS_USER_QUIET_S"))
+
+
+# Shared with Tot: it writes "stop" / "resume" here when the user says "Tot dur" / "Tot devam".
+HALT_FLAG = Path(os.environ.get("LOCALAPPDATA", os.path.expanduser("~"))) / "HORUS" / "halt"
 
 
 class ControlBlocked(RuntimeError):
@@ -78,6 +83,7 @@ class ControlCoordinator:
         self._suppress = False  # Atomic snapshot read by the hook callbacks.
         self._deadline = 0.0
         self._emergency = False
+        self._halted = False  # user said stop: no new AI input until they resume (hotkey again / Tot "devam")
         self._fast_takeover = False
         self._fast_pending = False
         self._rotating = False
@@ -165,7 +171,7 @@ class ControlCoordinator:
             if state == "user"
             else 0.0
         )
-        return {"state": state, "generation": self._generation, "wait_seconds": wait}
+        return {"state": state, "generation": self._generation, "wait_seconds": wait, "halted": self._halted}
 
     def status(self) -> dict:
         if self._emergency:
@@ -248,6 +254,8 @@ class ControlCoordinator:
         now = time.monotonic()
         with self._lock:
             changed = self._set_locked("unavailable") if self._emergency else self._tick_locked(now)
+            if self._halted:
+                raise ControlBlocked("USER_STOPPED", self._snapshot_locked(now))
             if self._pressed or self._mouse_down:
                 raise ControlBlocked("PHYSICAL_INPUT_HELD", self._snapshot_locked(now))
             if (
@@ -478,6 +486,10 @@ class ControlCoordinator:
                     # Physical input was delivered while the indicator was not armed.
                     self._last_user = now
                     changed = self._set_locked("user") or changed
+                if kind == "hotkey":
+                    # The panic chord is a toggle: first press stops the AI for good, second press resumes.
+                    self._halted = not self._halted
+                    changed = True
                 if kind == "hotkey" and self._state in ("ai", "takeover_pending"):
                     self._last_user = now
                     changed = self._set_locked("user") or changed
@@ -533,6 +545,26 @@ class ControlCoordinator:
             if old:
                 _user32.UnhookWindowsHookEx(old)
 
+    def halt(self, on: bool) -> None:
+        """Stop (or resume) all AI input; used by the panic chord and by Tot's "Tot dur" flag file."""
+        with self._lock:
+            self._halted = bool(on)
+            if on and self._state == "ai":
+                self._last_user = time.monotonic()
+                self._set_locked("user")
+            result = self._snapshot_locked(time.monotonic())
+        self._notify(result)
+
+    def _read_halt_flag(self) -> None:
+        # Tot (voice assistant, separate project) writes "stop" or "resume" here; we consume it.
+        try:
+            text = HALT_FLAG.read_text(encoding="utf-8").strip().lower()
+            HALT_FLAG.unlink()
+        except OSError:
+            return
+        if text in ("stop", "resume"):
+            self.halt(text == "stop")
+
     def _run(self) -> None:
         # Keep the Win32 message pump alongside its raw-input structures.
         run_input_monitor(self)
@@ -543,6 +575,7 @@ class ControlCoordinator:
             self._release_requested.clear()
             if self._stop.is_set():
                 return
+            self._read_halt_flag()
             # A hook fault wakes this thread specifically to release AI-held
             # input. Do that before potentially slow display/WTS probes.
             if self._emergency:

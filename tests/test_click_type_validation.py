@@ -211,3 +211,23 @@ def test_type_tool_passes_parsed_booleans_through() -> None:
             "press_enter": False,
         }
     ]
+
+
+def test_click_glides_to_target_first_while_indicator_shows(
+    desktop: Desktop, recorder: list[tuple[str, tuple]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The blue ring sits on the target before the click lands (off with HORUS_CLICK_PREVIEW=0)."""
+    from types import SimpleNamespace
+    from horus.desktop import control_overlay
+
+    monkeypatch.setattr(control_overlay, "_instance", SimpleNamespace(active=True))
+    monkeypatch.setattr(service.uia, "GetCursorPos", lambda: (0, 0))
+    monkeypatch.setattr(service, "sleep", lambda s: None)
+    desktop.click(loc=[100, 100])
+    assert recorder[-1] == ("Click", (100, 100))
+    assert ("SetCursorPos", (100, 100)) in recorder
+
+    recorder.clear()
+    monkeypatch.setenv("HORUS_CLICK_PREVIEW", "0")
+    desktop.click(loc=[100, 100])
+    assert recorder == [("Click", (100, 100))]

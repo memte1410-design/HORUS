@@ -15,7 +15,7 @@ def register(mcp, *, get_desktop):
         description=(
             "Controls media without screen, keyboard or mouse. cmd: play, pause, toggle, next, prev, "
             "status (Windows media session API; returns 'app | status | title') or volup, voldown, mute "
-            "(system volume). Targets Chrome by default; Opera is never controlled. Runs even while the "
+            "(system volume). Targets Chrome by default; Opera only for play/pause/toggle/status when nothing matches in Chrome. Runs even while the "
             "user is using the mouse/keyboard."
         ),
         annotations=ToolAnnotations(

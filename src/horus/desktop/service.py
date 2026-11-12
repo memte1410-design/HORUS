@@ -731,6 +731,7 @@ class Desktop:
             owner.checkpoint_current()
             uia.SetCursorPos(x, y)
             return
+        self._preview_click(x, y)
         match button:
             case "left":
                 if clicks >= 2:
@@ -972,6 +973,15 @@ class Desktop:
         finally:
             owner.input_ledger.release("mouse:left")
         return {"start": [cx, cy], "end": [x, y], "duration": effective_duration}
+
+    def _preview_click(self, x: int, y: int) -> None:
+        """Glide to the target and pause so the user sees the blue ring where the click will land."""
+        from horus.desktop import control_overlay
+        indicator = control_overlay._instance
+        if os.environ.get("HORUS_CLICK_PREVIEW", "1") == "0" or not (indicator and indicator.active):
+            return
+        self.move((x, y))
+        sleep(0.3)
 
     def move(self, loc: tuple[int, int]):
         owner = get_controller()

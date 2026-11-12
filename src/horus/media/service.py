@@ -8,13 +8,21 @@ MediaCmd = Literal["play", "pause", "toggle", "next", "prev", "status"]
 VolumeCmd = Literal["volup", "voldown", "mute"]
 
 
-def pick_session(sessions: Iterable[Any], app: str = "Chrome") -> Any | None:
-    """First session whose app id contains *app*; Opera sessions are never returned."""
+OPERA_CMDS = ("play", "pause", "toggle", "status")  # user allowed Opera only for play/pause (2026-11-10)
+
+
+def pick_session(sessions: Iterable[Any], app: str = "Chrome", opera_ok: bool = False) -> Any | None:
+    """First non-Opera session whose app id contains *app*; Opera only as a fallback when *opera_ok*."""
+    sessions = list(sessions)
     want = app.lower()
     for session in sessions:
         app_id = session.source_app_user_model_id.lower()
         if want in app_id and "opera" not in app_id:
             return session
+    if opera_ok:  # nothing in Chrome: the user may be watching in Opera
+        for session in sessions:
+            if "opera" in session.source_app_user_model_id.lower():
+                return session
     return None
 
 
@@ -24,7 +32,7 @@ async def control(cmd: MediaCmd, app: str = "Chrome") -> str:
     )
 
     manager = await Manager.request_async()
-    session = pick_session(manager.get_sessions(), app)
+    session = pick_session(manager.get_sessions(), app, opera_ok=cmd in OPERA_CMDS)
     if session is None:
         return f"Calan medya yok ({app})"
     action = {

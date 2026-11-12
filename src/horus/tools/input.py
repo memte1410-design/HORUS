@@ -212,6 +212,36 @@ def _validate_wait_for_args(
     return normalized
 
 
+def _find_by_name(desktop_state: Any, name: str, window_name: str | None = None) -> Any:
+    """The interactive element called `name`: an exact (case-insensitive) match wins; several partial matches are ambiguous."""
+    wanted = name.strip().casefold()
+    if not wanted:
+        raise ValueError("name must not be empty")
+    nodes = [n for n in _iter_nodes(desktop_state) if _text_matches(getattr(n, "window_name", ""), window_name)]
+    exact = [n for n in nodes if str(getattr(n, "name", "")).strip().casefold() == wanted]
+    found = exact or [n for n in nodes if wanted in str(getattr(n, "name", "")).casefold()]
+    if exact or len(found) == 1:
+        return found[0]  # shortcut: several exact matches take the first (tree order), pass window_name to narrow
+    if not found:
+        raise ValueError(f"No element named {name!r} found. Use Snapshot to see what is on screen.")
+    options = ", ".join(f"{getattr(n, 'name', '')!r} ({getattr(n, 'control_type', '')})" for n in found[:6])
+    raise ValueError(f"{len(found)} elements match {name!r}: {options}. Use a fuller name or window_name.")
+
+
+def _locate(desktop: Any, name: str, window_name: str | None = None) -> Any:
+    """_find_by_name on a fresh tree; the tree covers only the front window, so bring window_name forward once."""
+    state = desktop.get_state(use_vision=False, use_ui_tree=True, use_annotation=False)
+    try:
+        return _find_by_name(state, name, window_name)
+    except ValueError as exc:
+        if not window_name or "No element" not in str(exc):
+            raise
+    desktop.app(mode="switch", name=window_name)
+    time.sleep(0.3)
+    state = desktop.get_state(use_vision=False, use_ui_tree=True, use_annotation=False)
+    return _find_by_name(state, name, window_name)
+
+
 def register(
     mcp: Any,
     *,
@@ -223,7 +253,8 @@ def register(
             "Performs mouse clicks at specified coordinates [x, y] or passing a UI element's label/id. "
             "Supports button types: 'left' for selection/activation, 'right' for context menus, 'middle'. "
             "Supports clicks: 0=hover only (no click), 1=single click (select/focus), 2=double click (open/activate). "
-            "Provide either loc or label."
+            "Provide either loc, label, or name: name finds a button/link/field by its visible text "
+            "(e.g. name='Gönder') without a Snapshot first; window_name narrows the search."
         ),
         annotations=ToolAnnotations(
             title="Click",
@@ -239,20 +270,27 @@ def register(
         label: int | None = None,
         button: Literal["left", "right", "middle"] = "left",
         clicks: int = 1,
+        name: str | None = None,
+        window_name: str | None = None,
         ctx: Context = None,
     ) -> str:
         desktop = get_desktop()
         loc = _as_loc(loc)
-        if loc is None and label is None:
-            raise ValueError("Either loc or label must be provided.")
+        target = ""
+        if loc is None and label is None and name is None:
+            raise ValueError("Either loc, label or name must be provided.")
         if label is not None:
             loc = _resolve_label(desktop, label)
+        elif name is not None and loc is None:
+            node = _locate(desktop, name, window_name)
+            loc = [node.center.x, node.center.y]
+            target = f" on {getattr(node, 'name', name)!r} ({getattr(node, 'control_type', '')})"
         if len(loc) != 2:
             raise ValueError("Location must be a list of exactly 2 integers [x, y]")
         x, y = loc[0], loc[1]
         desktop.click(loc=loc, button=button, clicks=clicks)
         num_clicks = {0: "Hover", 1: "Single", 2: "Double"}
-        return f"{num_clicks.get(clicks)} {button} clicked at ({x},{y})."
+        return f"{num_clicks.get(clicks)} {button} clicked at ({x},{y}){target}."
 
     @mcp.tool(
         name="Type",

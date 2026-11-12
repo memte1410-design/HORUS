@@ -47,3 +47,10 @@ def test_endpoint_volume_releases_exactly_once():
     # our two refs survive only if the Python wrapper released exactly its own one
     assert release(ptr) == 1
     release(ptr)
+
+
+def test_pick_session_opera_fallback_only_when_allowed():
+    opera = s("OperaSoftware.OperaGXWebBrowser.1787003424")
+    assert pick_session([opera], opera_ok=True) is opera
+    assert pick_session([opera, s("Chrome")], opera_ok=True).source_app_user_model_id == "Chrome"  # Chrome first
+    assert pick_session([opera], opera_ok=False) is None

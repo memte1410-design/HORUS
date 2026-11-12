@@ -160,7 +160,7 @@ class ControlNotifier:
 
 
 # Tools that never touch mouse/keyboard: they run even while the user is active.
-UNGATED_TOOLS = frozenset({"ControlStatus", "Media", "YouTube"})
+UNGATED_TOOLS = frozenset({"ControlStatus", "Media", "YouTube", "Guide"})  # Guide only draws
 
 
 class ControlToolGate(Middleware):
@@ -207,7 +207,8 @@ class ControlToolGate(Middleware):
     async def on_call_tool(self, context: MiddlewareContext, call_next: Callable) -> Any:
         self.notifier.remember(context)
         name = context.message.name
-        if name in UNGATED_TOOLS:
+        args = getattr(context.message, "arguments", None) or {}
+        if name in UNGATED_TOOLS or (name == "Recipe" and args.get("action") != "run"):
             return await call_next(context)
         # Waiting behind an already running external command must not hide a
         # user takeover. Poll ownership while waiting, then recheck under lock.
