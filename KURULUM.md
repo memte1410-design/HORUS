@@ -1,6 +1,6 @@
 # HORUS — başka bilgisayara kurulum rehberi
 
-> **Tüm sistemi (HORUS + Tot + Grabbit) sıfırdan kuruyorsan önce `memte1410-design/tot-sesli-asistan` deposundaki `GENEL-KURULUM.md` dosyasını oku:** önce kurulacak programlar, depolar, MCP'ler ve sıra orada.
+> **Tüm sistemi (HORUS + Thoth + Grabbit) sıfırdan kuruyorsan önce `memte1410-design/tot-sesli-asistan` deposundaki `GENEL-KURULUM.md` dosyasını oku:** önce kurulacak programlar, depolar, MCP'ler ve sıra orada.
 
 > **Bu dosya Claude Code için yazıldı.** Kullanıcı "bu depoyu kur" dediyse adımları sırayla sen uygula,
 > her adımdan sonra çıktıyı kontrol et. Kullanıcıya yalnızca işaretli (👤) adımları yaptır.
@@ -21,7 +21,7 @@ için `CLAUDE.md` ve `README.md` (üst proje belgeleri) geçerli. Bu çatalda ek
 - Kullanıcı fareyi/klavyeyi kullanırken araçlar `USER_CONTROL` hatası verip bekler (fare kapışması olmaz).
   Bu hatayı alan Claude ~6 sn bekleyip aynı adımı tekrar denemeli.
 - Tıklama önizleme: imleç hedefe kayıp 0.3 sn bekler (`HORUS_CLICK_PREVIEW=0` kapatır).
-- Durdurma bayrağı `%LOCALAPPDATA%\HORUS\halt` (Tot sesli asistanı "Tot dur" deyince yazar).
+- Durdurma bayrağı `%LOCALAPPDATA%\HORUS\halt` (Thoth sesli asistanı "Tot dur" deyince yazar).
 
 ## Gereksinimler
 
