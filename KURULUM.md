@@ -1,5 +1,7 @@
 # HORUS — başka bilgisayara kurulum rehberi
 
+> **Tüm sistemi (HORUS + Tot + Grabbit) sıfırdan kuruyorsan önce `memte1410-design/tot-sesli-asistan` deposundaki `GENEL-KURULUM.md` dosyasını oku:** önce kurulacak programlar, depolar, MCP'ler ve sıra orada.
+
 > **Bu dosya Claude Code için yazıldı.** Kullanıcı "bu depoyu kur" dediyse adımları sırayla sen uygula,
 > her adımdan sonra çıktıyı kontrol et. Kullanıcıya yalnızca işaretli (👤) adımları yaptır.
 > Kullanıcı yeni başlayan olabilir: kısa, Türkçe, adım adım anlat.
